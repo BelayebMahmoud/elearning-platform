@@ -1,0 +1,150 @@
+classDiagram
+    direction LR
+
+    class User {
+        +int id
+        +str username
+        +str password
+        +str email
+        +Role role
+        +datetime date_joined
+        +bool is_active
+        +str bio
+        +is_student() bool
+        +is_tutor() bool
+        +is_admin_role() bool
+    }
+    class Role {
+        <<enumeration>>
+        STUDENT
+        TUTOR
+        ADMIN
+    }
+
+    class Course {
+        +int id
+        +str title
+        +str description
+        +int enrollment_capacity
+        +str category
+        +bool is_published
+        +datetime created_at
+        +seats_left() int
+    }
+    class Enrollment {
+        +int id
+        +datetime enrolled_at
+    }
+    class Material {
+        +int id
+        +str title
+        +str content
+        +File file
+        +str external_url
+        +DocumentType document_type
+        +int order
+        +datetime uploaded_at
+    }
+    class DocumentType {
+        <<enumeration>>
+        TEXT
+        IMAGE
+        VIDEO
+        PDF
+        LAB
+    }
+    class Assignment {
+        +int id
+        +str title
+        +str description
+        +datetime due_date
+        +decimal max_score
+        +File attachment
+        +is_open() bool
+    }
+    class Submission {
+        +int id
+        +str content
+        +File file
+        +datetime submitted_at
+        +is_late() bool
+    }
+    class Grade {
+        +int id
+        +decimal grade
+        +str feedback
+        +datetime graded_at
+    }
+    class InteractionHistory {
+        +int id
+        +InteractionType interaction_type
+        +datetime interaction_date
+        +json metadata
+    }
+    class ReadingState {
+        +int id
+        +decimal progress
+        +json position
+        +bool completed
+        +datetime last_read_at
+    }
+    class CallSession {
+        +int id
+        +str title
+        +str room_name
+        +Status status
+        +datetime started_at
+        +datetime ended_at
+        +join_url() str
+    }
+    class AttendanceRecord {
+        +int id
+        +Status status
+        +datetime joined_at
+        +bool marked_manually
+    }
+    class Ticket {
+        +int id
+        +str subject
+        +str description
+        +Category category
+        +Priority priority
+        +Status status
+        +str resolution
+        +datetime resolved_at
+    }
+    class ActivityLog {
+        +int id
+        +str action
+        +str description
+        +str target_type
+        +str target_id
+        +json metadata
+        +datetime created_at
+    }
+
+    User --> Role
+    Material --> DocumentType
+
+    User "1" --> "0..*" Course : teaches (tutor)
+    User "1" --> "0..*" Enrollment : student
+    Course "1" *-- "0..*" Enrollment
+    Course "1" *-- "0..*" Material
+    Course "1" *-- "0..*" Assignment
+    Assignment "1" *-- "0..*" Submission
+    User "1" --> "0..*" Submission : student
+    Assignment "1" *-- "0..*" Grade
+    User "1" --> "0..*" Grade : student
+    User "0..1" --> "0..*" Grade : graded_by
+    User "1" --> "0..*" InteractionHistory : student
+    Material "1" *-- "0..*" InteractionHistory
+    User "1" --> "0..*" ReadingState : student
+    Material "1" *-- "0..*" ReadingState
+    Course "1" *-- "0..*" CallSession
+    User "1" --> "0..*" CallSession : tutor
+    CallSession "1" *-- "0..*" AttendanceRecord
+    User "1" --> "0..*" AttendanceRecord : student
+    User "1" --> "0..*" Ticket : created_by
+    Course "0..1" o-- "0..*" Ticket
+    Assignment "0..1" o-- "0..*" Ticket
+    User "0..1" --> "0..*" ActivityLog : actor

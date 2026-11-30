@@ -1,0 +1,7 @@
+__pycache__
+*.pyc
+media
+staticfiles
+.env
+.pytest_cache
+.ruff_cache
